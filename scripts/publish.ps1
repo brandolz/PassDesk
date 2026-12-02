@@ -175,9 +175,9 @@ if ($Mode -eq "selfcontained") {
     foreach ($runtime in @(
             @{ Name = "Microsoft.NETCore.App.Runtime.win-x64"; Files = "LICENSE.TXT", "THIRD-PARTY-NOTICES.TXT"; Prefix = "dotnet-runtime" },
             @{ Name = "Microsoft.WindowsDesktop.App.Runtime.win-x64"; Files = , "LICENSE"; Prefix = "windowsdesktop-runtime" })) {
-        $version = ($packs | Where-Object { $_.name -eq $runtime.Name } | Select-Object -First 1).version -replace '[\[\]\s]', '' -replace ',.*$', ''
-        if (-not $version) { throw "No se encontró la versión de $($runtime.Name) en project.assets.json." }
-        $folder = Join-Path $packageFolder "$($runtime.Name.ToLowerInvariant())\$version"
+        $packVersion = ($packs | Where-Object { $_.name -eq $runtime.Name } | Select-Object -First 1).version -replace '[\[\]\s]', '' -replace ',.*$', ''
+        if (-not $packVersion) { throw "No se encontró la versión de $($runtime.Name) en project.assets.json." }
+        $folder = Join-Path $packageFolder "$($runtime.Name.ToLowerInvariant())\$packVersion"
         foreach ($file in $runtime.Files) {
             Copy-Item (Join-Path $folder $file) (Join-Path $licenses "$($runtime.Prefix)-$([IO.Path]::GetFileNameWithoutExtension($file)).txt")
         }
