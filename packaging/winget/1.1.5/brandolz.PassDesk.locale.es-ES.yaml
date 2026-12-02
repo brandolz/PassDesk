@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: brandolz.PassDesk
+PackageVersion: 1.1.5
+PackageLocale: es-ES
+Publisher: brandolz
+PublisherUrl: https://github.com/brandolz
+PublisherSupportUrl: https://github.com/brandolz/PassDesk/issues
+PackageName: PassDesk
+PackageUrl: https://github.com/brandolz/PassDesk
+License: MIT
+LicenseUrl: https://github.com/brandolz/PassDesk/blob/v1.1.5/LICENSE
+ShortDescription: Gestor de contraseñas local para Windows, cifrado solo en tu equipo.
+Description: |-
+  PassDesk guarda tus contraseñas, códigos de un solo uso y documentos cifrados solo en tu PC, sin nube ni conexión a
+  internet. Importa las exportaciones de Contraseñas de Apple/iCloud y de los navegadores, y ofrece autorrelleno opcional
+  en Chrome, Edge y Brave mediante una extensión y un conector local.
+  Versión de prueba: usa solo datos inventados.
+Tags:
+- contraseñas
+- gestor-de-contraseñas
+- password-manager
+- seguridad
+- totp
+ReleaseNotesUrl: https://github.com/brandolz/PassDesk/releases/tag/v1.1.5
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0
