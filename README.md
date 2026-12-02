@@ -167,9 +167,9 @@ registra el conector y la extensión se carga desde `%LOCALAPPDATA%\Programs\Pas
 
 El programa se instala en `%LOCALAPPDATA%\Programs\PassDesk` y los datos cifrados viven aparte, en
 `%LOCALAPPDATA%\PassDesk` (no se borran al actualizar o desinstalar). Antes de actualizar o desinstalar, cierra PassDesk
-desde su icono de la bandeja (*Salir*): cerrar la ventana no basta. *Iniciar con Windows* solo se ofrece en esa copia
-instalada; crea el valor `PassDesk` en `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (sin permisos de
-administrador) y `uninstall.ps1` lo quita.
+desde su icono de la bandeja (*Salir*): cerrar la ventana no basta. *Iniciar con Windows* crea el valor `PassDesk` en
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (sin permisos de administrador) apuntando a la copia desde la que lo
+activas, y `uninstall.ps1` lo quita si apunta a la copia que desinstala.
 
 ---
 
@@ -404,8 +404,10 @@ datos ficticios sin tocar la bóveda real. Las capturas se regeneran con:
   exportar). Las fotos HEIC necesitan la extensión *HEIF Image Extensions* de Microsoft Store. Mientras un documento
   está en pantalla, su imagen decodificada vive en memoria (se descarta al bloquear o cambiar de documento).
 - Los documentos no se sincronizan con el iPhone: hay que añadirlos desde el PC.
-- *Iniciar con Windows* solo se ofrece en la copia instalada en la carpeta por defecto
-  (`%LOCALAPPDATA%\Programs\PassDesk`) y con la carpeta de datos por defecto (no con `PASSDESK_DATA_DIR`). Si lo
+- *Iniciar con Windows* no se ofrece si PassDesk se ejecuta desde una carpeta temporal (un ZIP abierto sin
+  descomprimir) ni con una carpeta de datos distinta de la predeterminada (`PASSDESK_DATA_DIR`). Si mueves o borras la
+  carpeta del programa sin desactivarlo antes, la entrada queda apuntando a un archivo que no existe y Windows la ignora;
+  se quita desmarcando la casilla en la copia nueva y volviendo a marcarla, o en *Aplicaciones de arranque*. Si lo
   desactivas en *Administrador de tareas › Aplicaciones de arranque*, manda Windows: no se abrirá aunque la casilla de
   PassDesk siga marcada.
 - Con PassDesk en la bandeja, una exportación de Apple detectada no avisa (no hay botón en la barra de tareas que

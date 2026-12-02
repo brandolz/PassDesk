@@ -62,7 +62,7 @@ public partial class SettingsWindow : Window
         if (!services.Startup.IsAvailable)
         {
             StartupCheck.IsEnabled = false;
-            StartupStatus.Text = "Solo está disponible en la copia instalada con scripts\\install.ps1 (en %LOCALAPPDATA%\\Programs\\PassDesk) y con la carpeta de datos por defecto.";
+            StartupStatus.Text = "No disponible: PassDesk se está ejecutando desde una carpeta temporal (descomprime antes el ZIP con «Extraer todo») o con una carpeta de datos distinta de la predeterminada (PASSDESK_DATA_DIR).";
         }
 
         if (HotkeyGesture.TryParse(settings.QuickSearchHotkey, out var gesture))

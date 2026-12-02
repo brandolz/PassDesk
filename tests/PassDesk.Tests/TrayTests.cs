@@ -231,15 +231,24 @@ public class StartupRegistrationTests
     }
 
     [Fact]
-    public void Only_offered_for_the_installed_copy_with_the_default_data_folder()
+    public void Offered_from_any_folder_except_temp_and_only_with_the_default_data_folder()
     {
-        const string install = @"C:\Users\Ana\AppData\Local\Programs\PassDesk";
-        Assert.Equal(install + @"\PassDesk.exe", StartupRegistration.InstalledExecutable(install + @"\PassDesk.exe", install + @"\", defaultDataFolder: true));
-        Assert.NotNull(StartupRegistration.InstalledExecutable(@"c:\users\ana\appdata\local\programs\passdesk\PassDesk.exe", install, defaultDataFolder: true));
-        Assert.Null(StartupRegistration.InstalledExecutable(@"C:\proyectos\PassDesk\dist\PassDesk\PassDesk.exe", install, defaultDataFolder: true));
-        Assert.Null(StartupRegistration.InstalledExecutable(install + @"\otra\PassDesk.exe", install, defaultDataFolder: true));
-        Assert.Null(StartupRegistration.InstalledExecutable(install + @"\PassDesk.exe", install, defaultDataFolder: false)); // PASSDESK_DATA_DIR
-        Assert.Null(StartupRegistration.InstalledExecutable(null, install, defaultDataFolder: true));
+        string[] temps = [@"C:\Users\ANAMAR~1\AppData\Local\Temp\", @"C:\Users\Ana María\AppData\Local\Temp"];
+        static string? Exe(string path, string[] temps, bool defaultData = true) => StartupRegistration.StartupExecutable(path, temps, defaultData);
+
+        // install.ps1, winget y una carpeta descomprimida a mano.
+        Assert.Equal(@"C:\Users\Ana María\AppData\Local\Programs\PassDesk\PassDesk.exe", Exe(@"C:\Users\Ana María\AppData\Local\Programs\PassDesk\PassDesk.exe", temps));
+        Assert.NotNull(Exe(@"C:\Users\Ana María\AppData\Local\Microsoft\WinGet\Packages\PassDesk.PassDesk_Microsoft.Winget.Source_8wekyb3d8bbwe\PassDesk.exe", temps));
+        Assert.NotNull(Exe(@"D:\Programas\PassDesk\PassDesk.exe", temps));
+        // Una carpeta que solo empieza como la temporal no lo es.
+        Assert.NotNull(Exe(@"C:\Users\Ana María\AppData\Local\Temporal\PassDesk.exe", temps));
+
+        // Un ZIP abierto sin descomprimir se ejecuta desde la carpeta temporal (en forma larga o corta, sin distinguir mayúsculas).
+        Assert.Null(Exe(@"C:\Users\Ana María\AppData\Local\Temp\Temp1_PassDesk-prueba-1.1.3-win-x64.zip\PassDesk\PassDesk.exe", temps));
+        Assert.Null(Exe(@"c:\users\anamar~1\appdata\local\temp\PassDesk\PassDesk.exe", temps));
+
+        Assert.Null(Exe(@"D:\Programas\PassDesk\PassDesk.exe", temps, defaultData: false)); // PASSDESK_DATA_DIR
+        Assert.Null(StartupRegistration.StartupExecutable(null, temps, defaultDataFolder: true));
 
         using var temp = new TempDirectory();
         Assert.True(new AppPaths(AppPaths.DefaultRoot).IsDefault);
