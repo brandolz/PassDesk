@@ -175,14 +175,14 @@ recuperación»).
   sale de PassDesk en lugar de dejarla oculta y sin forma de volver a ella; cuando el Explorador arranca, el icono se
   añade.
 - **Iniciar con Windows** (desactivado por defecto) crea el valor `PassDesk` en
-  `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`: la ruta del ejecutable instalado entre comillas y `--tray`, nada
+  `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`: la ruta del ejecutable en marcha entre comillas y `--tray`, nada
   más. Es una clave de tu usuario, sin permisos de administrador. Con `--tray`, PassDesk arranca sin ventana y
   **bloqueado** (al arrancar siempre lo está: la clave de la bóveda no se guarda en ningún sitio).
-  - Solo se ofrece en la copia instalada (`%LOCALAPPDATA%\Programs\PassDesk`) y con la carpeta de datos por defecto: una
-    compilación de prueba o un perfil de `PASSDESK_DATA_DIR` nunca tocan la entrada (y al iniciar sesión no se abriría
-    ese perfil).
+  - Se ofrece en cualquier carpeta (`install.ps1`, winget, una carpeta descomprimida) salvo en las temporales, donde
+    Windows ejecuta un ZIP abierto sin descomprimir y que después borra, y solo con la carpeta de datos por defecto: un
+    perfil de `PASSDESK_DATA_DIR` nunca toca la entrada (al iniciar sesión no se abriría ese perfil).
   - PassDesk solo borra la entrada si apunta a su propio ejecutable, el registro solo se toca si cambias la casilla, y
-    `uninstall.ps1` la quita. Las pruebas automáticas usan una clave en memoria y nunca escriben en el registro real.
+    `uninstall.ps1` la quita solo si apunta a la copia que desinstala. Las pruebas automáticas usan una clave en memoria y nunca escriben en el registro real.
   - Límite: como cualquier entrada de esa clave, un programa que se ejecute con tu usuario puede cambiarla para que
     apunte a otro ejecutable; PassDesk mostraría entonces la casilla desmarcada, porque la ruta ya no es la suya.
 

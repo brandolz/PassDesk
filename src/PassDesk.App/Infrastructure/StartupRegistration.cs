@@ -38,7 +38,7 @@ internal sealed class RegistryRunKey : IRunKey
 }
 
 /// <summary>
-/// «Iniciar con Windows» (desactivado por defecto): el valor «PassDesk» de la clave Run abre el PassDesk instalado en la
+/// «Iniciar con Windows» (desactivado por defecto): el valor «PassDesk» de la clave Run abre esta copia de PassDesk en la
 /// bandeja y bloqueado. La única fuente de verdad es el registro; en los ajustes no se guarda nada.
 /// </summary>
 internal sealed class StartupRegistration(IRunKey runKey, string? executablePath)
@@ -48,11 +48,11 @@ internal sealed class StartupRegistration(IRunKey runKey, string? executablePath
     /// <summary>Argumento de la entrada: arranca sin ventana, solo con el icono de la bandeja.</summary>
     public const string TrayArgument = "--tray";
 
-    /// <summary>Carpeta en la que instala scripts\install.ps1 por defecto.</summary>
-    public static string DefaultInstallDirectory =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "PassDesk");
+    /// <summary>Carpetas temporales del usuario: la de TEMP (puede venir en forma corta 8.3) y la estándar en forma larga.</summary>
+    public static string[] TempDirectories =>
+        [Path.GetTempPath(), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Temp")];
 
-    /// <summary>Solo se ofrece en la copia instalada y con la carpeta de datos por defecto.</summary>
+    /// <summary>Se ofrece fuera de la carpeta temporal y con la carpeta de datos por defecto.</summary>
     public bool IsAvailable => executablePath is not null;
 
     public string? Command => executablePath is null ? null : $"\"{executablePath}\" {TrayArgument}";
@@ -62,10 +62,11 @@ internal sealed class StartupRegistration(IRunKey runKey, string? executablePath
     public static bool IsTrayLaunch(IEnumerable<string> args) => args.Contains(TrayArgument, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Ejecutable para la entrada: el actual, solo si es la copia instalada y usa la carpeta de datos por defecto. Así, una
-    /// compilación de prueba o un perfil con PASSDESK_DATA_DIR (que al iniciar sesión no se abriría) nunca tocan la entrada.
+    /// Ejecutable para la entrada: el actual, esté donde esté (install.ps1, winget, una carpeta descomprimida), salvo dentro
+    /// de una carpeta temporal (un ZIP abierto sin descomprimir, que Windows borra después) o con PASSDESK_DATA_DIR (al
+    /// iniciar sesión se abriría con la carpeta de datos por defecto, no con esa).
     /// </summary>
-    public static string? InstalledExecutable(string? processPath, string installDirectory, bool defaultDataFolder)
+    public static string? StartupExecutable(string? processPath, IEnumerable<string> tempDirectories, bool defaultDataFolder)
     {
         if (!defaultDataFolder || string.IsNullOrEmpty(processPath))
         {
@@ -73,14 +74,15 @@ internal sealed class StartupRegistration(IRunKey runKey, string? executablePath
         }
 
         string exe = Path.GetFullPath(processPath);
-        string folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(installDirectory));
-        return string.Equals(Path.GetDirectoryName(exe), folder, StringComparison.OrdinalIgnoreCase) ? exe : null;
+        bool inTemp = tempDirectories.Any(temp =>
+            exe.StartsWith(Path.TrimEndingDirectorySeparator(Path.GetFullPath(temp)) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
+        return inTemp ? null : exe;
     }
 
     /// <summary>Activa o desactiva la entrada. Devuelve false si el registro no lo permite (antivirus, directivas…).</summary>
     public bool TrySetEnabled(bool enabled)
     {
-        string command = Command ?? throw new InvalidOperationException("«Iniciar con Windows» solo está disponible en la copia instalada.");
+        string command = Command ?? throw new InvalidOperationException("«Iniciar con Windows» no está disponible en esta copia.");
         try
         {
             if (enabled)

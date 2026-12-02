@@ -28,8 +28,13 @@ foreach ($link in @(
 $browserScript = Join-Path $PSScriptRoot "uninstall-browser.ps1"
 if (Test-Path $browserScript) { & $browserScript -InstallDir $InstallDir }
 
-# Entrada de «Iniciar con Windows», si se activó en Ajustes.
-Remove-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name "PassDesk" -ErrorAction SilentlyContinue
+# Entrada de «Iniciar con Windows», si se activó en Ajustes desde esta copia. La de otra copia de PassDesk (winget, una
+# carpeta descomprimida) no se toca.
+$runKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
+$startupEntry = (Get-ItemProperty -Path $runKey -Name "PassDesk" -ErrorAction SilentlyContinue).PassDesk
+if ($startupEntry -and $startupEntry.StartsWith("`"$(Join-Path $InstallDir 'PassDesk.exe')`"", [StringComparison]::OrdinalIgnoreCase)) {
+    Remove-ItemProperty -Path $runKey -Name "PassDesk"
+}
 
 if (Test-Path (Join-Path $InstallDir "PassDesk.exe")) {
     Remove-Item $InstallDir -Recurse -Force

@@ -315,6 +315,52 @@ public class PipeServerTests
         Assert.False(PipePeer.RunsExecutable((uint)Environment.ProcessId, string.Empty));
     }
 
+    [Fact]
+    public void The_executable_is_the_file_windows_opened_even_when_launched_through_a_symbolic_link()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Null(PipePeer.ImagePath((uint)Environment.ProcessId));
+            return;
+        }
+
+        Assert.True(PipePeer.RunsExecutable((uint)Environment.ProcessId, PipeFixture.ThisProcess));
+        Assert.Equal(Path.GetDirectoryName(PipeFixture.ThisProcess), PipePeer.ExecutableDirectory(), StringComparer.OrdinalIgnoreCase);
+
+        // Como winget desde WinGet\Links. Crear el enlace exige el modo de desarrollador o permisos de administrador: sin
+        // ellos no se puede reproducir y la prueba termina aquí.
+        var temp = Directory.CreateTempSubdirectory("passdesk-enlace-");
+        try
+        {
+            string target = Path.Combine(Environment.SystemDirectory, "PING.EXE");
+            string link = Path.Combine(temp.FullName, "PING.EXE");
+            try
+            {
+                File.CreateSymbolicLink(link, target);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return;
+            }
+
+            using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(link, "-n 30 127.0.0.1") { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true })!;
+            try
+            {
+                Assert.True(PipePeer.RunsExecutable((uint)process.Id, target));
+                Assert.False(PipePeer.RunsExecutable((uint)process.Id, link));
+            }
+            finally
+            {
+                process.Kill();
+                process.WaitForExit();
+            }
+        }
+        finally
+        {
+            temp.Delete(recursive: true);
+        }
+    }
+
     private sealed class RejectAll : IPipeClientVerifier
     {
         public bool Verify(NamedPipeServerStream pipe) => false;

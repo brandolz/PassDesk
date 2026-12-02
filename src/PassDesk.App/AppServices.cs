@@ -49,7 +49,7 @@ public sealed class AppServices : IDisposable
         Theme = new ThemeService();
         Startup = new StartupRegistration(
             new RegistryRunKey(),
-            StartupRegistration.InstalledExecutable(Environment.ProcessPath, StartupRegistration.DefaultInstallDirectory, paths.IsDefault));
+            StartupRegistration.StartupExecutable(Environment.ProcessPath, StartupRegistration.TempDirectories, paths.IsDefault));
 
         // Bloqueo por inactividad: se comprueba cada pocos segundos.
         _autoLockTimer = new DispatcherTimer(TimeSpan.FromSeconds(3), DispatcherPriority.Background, (_, _) => AutoLock.Tick(), dispatcher);

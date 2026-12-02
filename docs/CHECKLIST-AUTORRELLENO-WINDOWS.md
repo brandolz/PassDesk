@@ -24,7 +24,7 @@ componentes** (Sandbox o PassDesk real), porque cambia lo que sigue pendiente:
 ## 0. Preparación
 
 - [x] Estás en `main` (el autorrelleno ya está fusionado; se comprueba con `git branch --show-current`); el árbol de trabajo está limpio.
-- [x] `dotnet test PassDesk.slnx` pasa **completo**: 293 de `PassDesk.Tests` + 314 de `PassDesk.Browser.Tests`.
+- [x] `dotnet test PassDesk.slnx` pasa **completo**: 293 de `PassDesk.Tests` + 315 de `PassDesk.Browser.Tests`.
 - [ ] `scripts\publish.ps1` y `scripts\install.ps1` terminan sin errores; `PassDesk.NativeHost.exe` está junto a `PassDesk.exe`.
       *Las pruebas a mano usaron la instalación de prueba (ZIP); no consta una ejecución de estos dos scripts.*
 
@@ -69,7 +69,7 @@ componentes** (Sandbox o PassDesk real), porque cambia lo que sigue pendiente:
 
 - [x] El navegador lanza `PassDesk.NativeHost.exe` y el registro **no** muestra `BrowserAutofillClientRejected`.
 - [ ] Con PassDesk instalado en una ruta con espacios, acentos o carpeta redirigida/enlazada: el conector sigue aceptándose
-      (`HostProcessVerifier` no resuelve rutas cortas 8.3 ni enlaces; si falla, falla cerrado).
+      (se compara la ruta del archivo que Windows abrió al lanzar cada proceso, con los enlaces simbólicos ya resueltos; si falla, falla cerrado).
 - [x] Lanzar el conector a mano desde otra ruta: PassDesk lo rechaza.
       *Probado también al revés: el conector rechaza un servidor que no es PassDesk.*
 - [x] Desactivar la casilla en Ajustes cierra la tubería al instante; reactivarla la reabre.
