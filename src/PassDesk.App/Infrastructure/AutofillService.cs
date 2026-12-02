@@ -36,8 +36,7 @@ internal sealed class AutofillService : IDisposable
     public event EventHandler? UnlockRequested;
 
     /// <summary>Ruta del conector que debe haber junto a PassDesk.exe; solo ese programa puede usar la tubería.</summary>
-    public static string ExpectedHostPath() =>
-        Path.Combine(Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory, HostFileName);
+    public static string ExpectedHostPath() => Path.Combine(PipePeer.ExecutableDirectory(), HostFileName);
 
     public void Apply(AppSettings settings)
     {

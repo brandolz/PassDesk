@@ -19,8 +19,10 @@ internal static class Program
     {
         try
         {
+            string folder = PipePeer.ExecutableDirectory();
+
             // Sin lista de extensiones autorizadas (o ilegible), no se atiende a nadie.
-            string listPath = Path.Combine(AppContext.BaseDirectory, AllowedOriginsFile);
+            string listPath = Path.Combine(folder, AllowedOriginsFile);
             IReadOnlyList<string> allowed = File.Exists(listPath)
                 ? NativeHostRunner.ParseAllowedCallers(File.ReadAllLines(listPath))
                 : [];
@@ -28,7 +30,7 @@ internal static class Program
             {
                 AllowedCallers = allowed,
                 PipeName = PipeNames.ForCurrentUser(),
-                ExpectedServerPath = Path.Combine(AppContext.BaseDirectory, ServerFileName),
+                ExpectedServerPath = Path.Combine(folder, ServerFileName),
             };
 
             await using var input = Console.OpenStandardInput();
