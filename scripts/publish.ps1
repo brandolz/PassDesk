@@ -162,6 +162,27 @@ Copy-Item (Join-Path $root "extension\*") $extensionTarget -Recurse -Force
 Copy-Item (Join-Path $root "docs\NAVEGADOR.md") (Join-Path $target "browser") -ErrorAction SilentlyContinue
 
 Copy-Item (Join-Path $root "README.md") $target -ErrorAction SilentlyContinue
+# Licencia de PassDesk y avisos de terceros: las licencias de las dependencias exigen que acompañen al programa.
+Copy-Item (Join-Path $root "LICENSE") (Join-Path $target "LICENSE.txt")
+Copy-Item (Join-Path $root "THIRD-PARTY-NOTICES.txt") $target
+if ($Mode -eq "selfcontained") {
+    # El runtime de .NET y el de Windows Desktop van dentro de los .exe: sus licencias y avisos, de la versión exacta que
+    # usó la publicación (la que la restauración anotó en project.assets.json).
+    $licenses = New-Item -ItemType Directory -Force -Path (Join-Path $target "licencias")
+    $assets = Get-Content (Join-Path $root "src\PassDesk.App\obj\project.assets.json") -Raw | ConvertFrom-Json
+    $packs = $assets.project.frameworks.PSObject.Properties.Value.downloadDependencies
+    $packageFolder = $assets.packageFolders.PSObject.Properties.Name | Select-Object -First 1
+    foreach ($runtime in @(
+            @{ Name = "Microsoft.NETCore.App.Runtime.win-x64"; Files = "LICENSE.TXT", "THIRD-PARTY-NOTICES.TXT"; Prefix = "dotnet-runtime" },
+            @{ Name = "Microsoft.WindowsDesktop.App.Runtime.win-x64"; Files = , "LICENSE"; Prefix = "windowsdesktop-runtime" })) {
+        $version = ($packs | Where-Object { $_.name -eq $runtime.Name } | Select-Object -First 1).version -replace '[\[\]\s]', '' -replace ',.*$', ''
+        if (-not $version) { throw "No se encontró la versión de $($runtime.Name) en project.assets.json." }
+        $folder = Join-Path $packageFolder "$($runtime.Name.ToLowerInvariant())\$version"
+        foreach ($file in $runtime.Files) {
+            Copy-Item (Join-Path $folder $file) (Join-Path $licenses "$($runtime.Prefix)-$([IO.Path]::GetFileNameWithoutExtension($file)).txt")
+        }
+    }
+}
 # Para probadores (solo versión autocontenida): instrucciones y los scripts que registran y quitan el conector desde la
 # carpeta del ZIP. Visual C++ ya no hace falta: su runtime va dentro de PassDesk.exe.
 if ($Mode -eq "selfcontained") {

@@ -425,3 +425,11 @@ conexión.
 
 Posibles mejoras: instalador MSIX firmado y una fuente oficial de sincronización si Apple la publica (p. ej., el
 estándar de intercambio de credenciales de FIDO, hoy solo disponible entre apps de iOS).
+
+---
+
+## 9. Licencia
+
+PassDesk se distribuye con la licencia [MIT](LICENSE). Los componentes de terceros que incluye (NSec, libsodium, .NET y
+otros) tienen sus propias licencias, recogidas en [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt); el paquete
+autocontenido añade las del runtime de .NET en la carpeta `licencias`.
